@@ -1,0 +1,152 @@
+@model List<Document>
+@{
+  ViewData["Title"] = "Kho tài liệu sinh viên";
+  var faculties = (List<Faculty>)ViewBag.Faculties;
+  var subjects = (List<Subject>)ViewBag.Subjects;
+  string FormatSize(long bytes) => bytes >= 1048576 ? $"{bytes / 1048576.0:0.0} MB" : $"{bytes / 1024.0:0.0} KB";
+}
+
+<!-- 1. HERO + SEARCH -->
+<section class="hero-wrap">
+  <div class="container text-center" style="max-width:860px;">
+    <span class="hero-eyebrow">Học cùng nhau. Tiến xa hơn.</span>
+    <h1 class="hero-title mb-3">Tìm đề thi &amp; tài liệu học tập nhanh hơn</h1>
+    <p class="text-muted fs-6 mb-4 mx-auto" style="max-width:600px;">
+      Tra cứu giáo trình, bài giảng, đề cương và tài liệu ôn tập theo khoa, môn học và lượt tải.
+    </p>
+
+    <form method="get" asp-action="Index" class="text-start">
+      <div class="search-shell d-flex align-items-center gap-2 mb-3">
+        <input type="text" name="q" value="@ViewBag.Q" class="form-control px-3"
+               placeholder="Tìm tài liệu theo tên môn, mã môn hoặc tên tài liệu..." />
+        <button type="submit" class="btn btn-brand rounded-3 px-4 py-2 text-nowrap">Tìm kiếm</button>
+      </div>
+
+      <div class="row g-2 justify-content-center mx-auto" style="max-width:700px;">
+        <div class="col-md-4">
+          <select name="facultyId" class="form-select filter-select py-2">
+            <option value="">Tất cả khoa</option>
+            @foreach (var f in faculties)
+            {
+              <option value="@f.Id" selected="@(ViewBag.FacultyId?.ToString() == f.Id.ToString())">@f.Code — @f.Name</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select name="subjectId" class="form-select filter-select py-2">
+            <option value="">Tất cả môn học</option>
+            @foreach (var s in subjects)
+            {
+              <option value="@s.Id" selected="@(ViewBag.SubjectId?.ToString() == s.Id.ToString())">@s.Name</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select name="sort" class="form-select filter-select py-2" onchange="this.form.submit()">
+            <option value="latest" selected="@(ViewBag.Sort == "latest")">Mới cập nhật</option>
+            <option value="downloads" selected="@(ViewBag.Sort == "downloads")">Tải nhiều nhất</option>
+            <option value="rating" selected="@(ViewBag.Sort == "rating")">Đánh giá cao</option>
+          </select>
+        </div>
+      </div>
+    </form>
+
+    <div class="d-flex flex-wrap justify-content-center gap-4 mt-4">
+      <span class="trust-item"><span class="trust-dot"></span>Phân loại rõ ràng</span>
+      <span class="trust-item"><span class="trust-dot"></span>Tra cứu miễn phí</span>
+      <span class="trust-item"><span class="trust-dot"></span>Sinh viên cùng đóng góp</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. CHỌN KHOA CỦA BẠN -->
+<section class="container py-5">
+  <div class="mb-4">
+    <div class="section-eyebrow">Bắt đầu từ đây</div>
+    <h2 class="section-title mb-1">Chọn khoa của bạn</h2>
+    <p class="text-muted mb-0">Học liệu phù hợp, tìm đúng nơi.</p>
+  </div>
+
+  <div class="row g-3">
+    @foreach (var f in faculties)
+    {
+      <div class="col-6 col-md-4 col-lg-3">
+        <a asp-action="Index" asp-route-facultyId="@f.Id" class="faculty-card">
+          <span class="faculty-badge">@f.Code</span>
+          <div class="faculty-name">@f.Name</div>
+          <p class="faculty-desc">@(string.IsNullOrWhiteSpace(f.Description) ? "Tài liệu học tập & đề thi" : f.Description)</p>
+        </a>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 3. TÀI LIỆU MỚI CẬP NHẬT -->
+<section id="tailieu" class="container py-4">
+  <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+    <div>
+      <div class="section-eyebrow">Thêm kiến thức mỗi ngày</div>
+      <h2 class="section-title mb-0">Tài liệu mới cập nhật</h2>
+    </div>
+    <a asp-action="Index" class="text-decoration-none fw-semibold" style="color:var(--brand);">Xem tất cả (@Model.Count) →</a>
+  </div>
+
+  @if (Model.Count == 0)
+  {
+    <div class="alert alert-light border rounded-4 text-center py-4 text-muted">
+      Không tìm thấy tài liệu phù hợp. Hãy thử đổi từ khóa hoặc bộ lọc khoa/môn học.
+    </div>
+  }
+  else
+  {
+    <div class="row g-3">
+      @foreach (var doc in Model)
+      {
+        var extClass = doc.FileExt == "pdf" ? "ext-pdf" : doc.FileExt == "docx" ? "ext-docx" : "ext-pptx";
+        <div class="col-md-6 col-lg-4">
+          <div class="doc-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="ext-pill @extClass">@doc.FileExt</span>
+              <span class="small text-muted fw-medium">@doc.Subject?.Faculty?.Code · @doc.Subject?.Code</span>
+            </div>
+            <h3 class="mb-2">
+              <a class="doc-title" asp-action="Details" asp-route-id="@doc.Id">@doc.Title</a>
+            </h3>
+            <p class="small text-muted mb-3 flex-grow-1">@doc.Subject?.Name</p>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top small text-muted">
+              <span>@doc.Downloads lượt tải · @FormatSize(doc.FileSize)</span>
+              <span class="fw-semibold text-warning">@doc.AverageRating ★</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<!-- 4. KHÁM PHÁ THEO MÔN HỌC -->
+<section class="container py-5">
+  <div class="mb-3">
+    <h2 class="section-title mb-1">Khám phá theo môn học</h2>
+    <p class="text-muted mb-0">Từ kiến thức nền tảng đến chuyên ngành.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @foreach (var s in subjects)
+    {
+      <a class="subject-pill" asp-action="Index" asp-route-subjectId="@s.Id">@s.Name</a>
+    }
+  </div>
+</section>
+
+<!-- 5. CTA ĐÓNG GÓP TÀI LIỆU -->
+<section class="container pb-4">
+  <div class="cta-box text-center">
+    <h2 class="fw-bold mb-2" style="font-size:clamp(1.4rem,2.6vw,2rem);">Một tài liệu bạn chia sẻ. Nhiều người được giúp.</h2>
+    <p class="mb-4 text-white-50 mx-auto" style="max-width:560px;">
+      Góp đề thi, bài giảng, slide và ghi chú học tập cho cộng đồng sinh viên.
+    </p>
+    <a asp-action="Upload" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color:var(--brand);">
+      Đóng góp tài liệu
+    </a>
+  </div>
+</section>

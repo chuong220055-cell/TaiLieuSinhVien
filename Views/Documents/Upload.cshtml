@@ -1,0 +1,23 @@
+@{ ViewData["Title"] = "Tải lên tài liệu"; }
+<div class="container py-4">
+<div class="card border-0 shadow-sm mx-auto" style="max-width:680px;">
+  <div class="card-header bg-white fw-bold">Tải lên tài liệu học tập</div>
+  <div class="card-body">
+    @if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+    <form method="post" enctype="multipart/form-data">
+      @Html.AntiForgeryToken()
+      <div class="mb-3"><label class="form-label">Tiêu đề</label><input name="title" class="form-control" required /></div>
+      <div class="mb-3">
+        <label class="form-label">Môn học</label>
+        <select name="subjectId" class="form-select" required>
+          @foreach (Subject s in ViewBag.Subjects) { <option value="@s.Id">@s.Faculty?.Code — @s.Name</option> }
+        </select>
+      </div>
+      <div class="mb-3"><label class="form-label">Mô tả</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+      <div class="mb-3"><label class="form-label">Tệp (PDF, DOCX, PPTX ≤ 10MB)</label><input type="file" name="file" class="form-control" accept=".pdf,.docx,.pptx" required /></div>
+      <button class="btn btn-primary fw-semibold">Tải lên</button>
+    </form>
+  </div>
+</div>
+
+</div>

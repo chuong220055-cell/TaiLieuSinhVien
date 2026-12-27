@@ -1,0 +1,70 @@
+@model Document
+@{ ViewData["Title"] = Model.Title; }
+<div class="container py-4">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <span class="badge bg-primary mb-2">@Model.Subject?.Faculty?.Name — @Model.Subject?.Name</span>
+        <h1 class="h4 fw-bold">@Model.Title</h1>
+        <p class="text-muted">@Model.Description</p>
+        <div class="small text-muted mb-3">
+          Người đăng: <strong>@Model.User?.FullName</strong> • Định dạng: <strong>@Model.FileExt.ToUpper()</strong> • Lượt tải: <strong>@Model.Downloads</strong> • Đánh giá: <strong>@Model.AverageRating/5 ★</strong>
+        </div>
+        <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-success fw-semibold">Tải xuống</a>
+      </div>
+    </div>
+
+    @if (Model.FileExt == "pdf")
+    {
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Xem trước PDF</div>
+        <iframe src="@Url.Action("Preview", new { id = Model.Id })" width="100%" height="520" style="border:0;"></iframe>
+      </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Đánh giá & Bình luận</div>
+      <div class="card-body">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+          <form method="post" asp-action="Rate" asp-route-id="@Model.Id" class="d-flex gap-2 mb-3">
+            @Html.AntiForgeryToken()
+            <select name="stars" class="form-select form-select-sm w-auto">
+              <option value="5">5 sao</option><option value="4">4 sao</option><option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option>
+            </select>
+            <button class="btn btn-sm btn-warning">Gửi sao</button>
+          </form>
+          <form method="post" asp-action="AddComment" asp-route-id="@Model.Id" class="mb-3">
+            @Html.AntiForgeryToken()
+            <textarea name="content" class="form-control mb-2" rows="2" placeholder="Nhập bình luận..." required></textarea>
+            <button class="btn btn-sm btn-primary">Bình luận</button>
+          </form>
+        }
+        @foreach (var c in Model.Comments)
+        {
+          <div class="border-top pt-2 mt-2">
+            <div class="small fw-semibold">@c.User?.FullName</div>
+            <p class="mb-1">@c.Content</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Tài liệu liên quan</div>
+      <div class="list-group list-group-flush">
+        @foreach (Document rel in ViewBag.Related)
+        {
+          <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@rel.Id">
+            <div class="fw-semibold small">@rel.Title</div>
+            <div class="text-muted" style="font-size:12px;">@rel.Subject?.Name • @rel.Downloads lượt tải</div>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>

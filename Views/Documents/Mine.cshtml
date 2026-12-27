@@ -1,0 +1,20 @@
+@model List<Document>
+@{ ViewData["Title"] = "Tài liệu của tôi"; }
+<div class="container py-4">
+<h1 class="h4 fw-bold mb-3">Tài liệu đã tải lên</h1>
+<table class="table table-bordered bg-white shadow-sm">
+  <thead class="table-dark"><tr><th>Tiêu đề</th><th>Môn học</th><th>Trạng thái</th><th>Lượt tải</th></tr></thead>
+  <tbody>
+    @foreach (var d in Model)
+    {
+      <tr>
+        <td><a asp-action="Details" asp-route-id="@d.Id">@d.Title</a></td>
+        <td>@d.Subject?.Name</td>
+        <td><span class="badge @(d.Status=="approved"?"bg-success":d.Status=="pending"?"bg-warning text-dark":"bg-danger")">@d.Status</span></td>
+        <td>@d.Downloads</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+</div>

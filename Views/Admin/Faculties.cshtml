@@ -1,0 +1,18 @@
+@model List<Faculty>
+@{ ViewData["Title"] = "Quản lý Khoa"; }
+<div class="container py-4">
+<h1 class="h4 fw-bold mb-3">Quản lý Khoa</h1>
+<form method="post" asp-action="AddFaculty" class="row g-2 mb-3">
+  @Html.AntiForgeryToken()
+  <div class="col-md-2"><input name="code" class="form-control" placeholder="Mã khoa" required /></div>
+  <div class="col-md-6"><input name="name" class="form-control" placeholder="Tên khoa" required /></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary">Thêm</button></div>
+</form>
+<table class="table table-bordered bg-white shadow-sm">
+  <thead class="table-dark"><tr><th>Mã</th><th>Tên khoa</th><th>Số môn</th></tr></thead>
+  <tbody>
+    @foreach (var f in Model) { <tr><td>@f.Code</td><td>@f.Name</td><td>@f.Subjects.Count</td></tr> }
+  </tbody>
+</table>
+
+</div>

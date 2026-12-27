@@ -1,0 +1,26 @@
+@model List<Document>
+@{ ViewData["Title"] = "Duyệt tài liệu"; }
+<div class="container py-4">
+<h1 class="h4 fw-bold mb-3">Kiểm duyệt tài liệu</h1>
+<div class="mb-3 btn-group btn-group-sm">
+  <a asp-action="Documents" asp-route-status="pending" class="btn btn-outline-warning">Chờ duyệt</a>
+  <a asp-action="Documents" asp-route-status="approved" class="btn btn-outline-success">Đã duyệt</a>
+  <a asp-action="Documents" asp-route-status="hidden" class="btn btn-outline-danger">Đã ẩn</a>
+</div>
+<table class="table table-bordered bg-white shadow-sm">
+  <thead class="table-dark"><tr><th>Tiêu đề</th><th>Người đăng</th><th>Môn học</th><th>Hành động</th></tr></thead>
+  <tbody>
+    @foreach (var d in Model)
+    {
+      <tr>
+        <td>@d.Title</td><td>@d.User?.FullName</td><td>@d.Subject?.Name</td>
+        <td class="d-flex gap-2">
+          <form method="post" asp-action="Approve" asp-route-id="@d.Id">@Html.AntiForgeryToken()<button class="btn btn-sm btn-success">Duyệt</button></form>
+          <form method="post" asp-action="Hide" asp-route-id="@d.Id">@Html.AntiForgeryToken()<button class="btn btn-sm btn-danger">Ẩn</button></form>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+</div>
